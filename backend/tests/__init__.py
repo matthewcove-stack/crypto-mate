@@ -1,0 +1,1 @@
+"""CryptoMate test suite."""
