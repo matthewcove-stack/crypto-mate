@@ -1,0 +1,54 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    color-scheme: dark;
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+
+  body {
+    @apply bg-bg-primary text-text-primary;
+    font-family: 'Inter', system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  /* Monospace for all price/number values */
+  .price, .quantity, .mono {
+    font-family: 'JetBrains Mono', 'Fira Code', monospace;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+@layer components {
+  /* ── Panel / Card ──────────────────────────────────────── */
+  .panel {
+    @apply bg-bg-secondary border border-border rounded-lg;
+  }
+
+  .panel-header {
+    @apply px-4 py-3 border-b border-border flex items-center justify-between;
+    @apply text-sm font-medium text-text-secondary uppercase tracking-wider;
+  }
+
+  /* ── Trading Colors ────────────────────────────────────── */
+  .text-buy  { @apply text-trade-buy; }
+  .text-sell { @apply text-trade-sell; }
+  .bg-buy    { @apply bg-trade-buy/10 border border-trade-buy/20; }
+  .bg-sell   { @apply bg-trade-sell/10 border border-trade-sell/20; }
+
+  /* ── Order Book Depth Bar ──────────────────────────────── */
+  .depth-bar-buy  { background: rgba(34, 197, 94, 0.12); }
+  .depth-bar-sell { background: rgba(239, 68, 68, 0.12); }
+
+  /* ── Scrollbar ─────────────────────────────────────────── */
+  ::-webkit-scrollbar       { width: 4px; height: 4px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { @apply bg-border rounded-full; }
+}
