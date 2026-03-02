@@ -3,7 +3,6 @@ import {
   formatPrice,
   formatPct,
   formatQty,
-  formatVolume,
   priceChangeClass,
 } from "@/lib/utils/formatters";
 

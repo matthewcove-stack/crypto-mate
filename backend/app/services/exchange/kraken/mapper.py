@@ -9,9 +9,15 @@ internal normalised format used throughout CryptoMate: 'BTC/USD'.
 """
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
-from app.schemas.market import OHLCVSchema, OrderBookLevel, OrderBookSchema, TickerSchema, TradingPairSchema
+from app.schemas.market import (
+    OHLCVSchema,
+    OrderBookLevel,
+    OrderBookSchema,
+    TickerSchema,
+    TradingPairSchema,
+)
 from app.schemas.portfolio import BalanceSchema, PortfolioSchema
 
 # REST pair → normalised pair
@@ -92,7 +98,7 @@ def map_ticker(pair: str, raw: dict[str, object]) -> TickerSchema:
         ),
         high_24h=float(raw["h"][1]),  # type: ignore[index]
         low_24h=float(raw["l"][1]),  # type: ignore[index]
-        timestamp=datetime.now(timezone.utc),
+        timestamp=datetime.now(UTC),
     )
 
 
@@ -101,7 +107,7 @@ def map_ohlcv(raw_candles: list[list[object]]) -> list[OHLCVSchema]:
     # Kraken OHLC: [time, open, high, low, close, vwap, volume, count]
     return [
         OHLCVSchema(
-            time=datetime.fromtimestamp(int(candle[0]), tz=timezone.utc),
+            time=datetime.fromtimestamp(int(candle[0]), tz=UTC),
             open=float(candle[1]),  # type: ignore[arg-type]
             high=float(candle[2]),  # type: ignore[arg-type]
             low=float(candle[3]),  # type: ignore[arg-type]
@@ -117,14 +123,14 @@ def map_order_book(pair: str, raw: dict[str, object]) -> OrderBookSchema:
     """Map Kraken order book response to OrderBookSchema."""
 
     def parse_levels(levels: list[list[str]]) -> list[OrderBookLevel]:
-        return [OrderBookLevel(price=float(l[0]), quantity=float(l[1])) for l in levels]
+        return [OrderBookLevel(price=float(level[0]), quantity=float(level[1])) for level in levels]
 
     return OrderBookSchema(
         pair=normalise_pair(pair),
         exchange="kraken",
         bids=parse_levels(raw["bids"]),  # type: ignore[arg-type]
         asks=parse_levels(raw["asks"]),  # type: ignore[arg-type]
-        timestamp=datetime.now(timezone.utc),
+        timestamp=datetime.now(UTC),
     )
 
 
@@ -149,7 +155,7 @@ def map_portfolio(raw_balance: dict[str, str], trading_mode: str) -> PortfolioSc
 def map_trading_pairs(raw_pairs: dict[str, dict[str, object]]) -> list[TradingPairSchema]:
     """Map Kraken AssetPairs response to list of TradingPairSchema."""
     pairs = []
-    for kraken_pair, info in raw_pairs.items():
+    for _kraken_pair, info in raw_pairs.items():
         if info.get("status") != "online":
             continue
         base = normalise_asset(str(info["base"]))

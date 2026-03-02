@@ -1,14 +1,17 @@
 """Integration tests for the markets API endpoints."""
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from unittest.mock import AsyncMock, patch
 
 import pytest
 from httpx import ASGITransport, AsyncClient
 
 from app.main import app
-from app.schemas.market import OHLCVSchema, OrderBookLevel, OrderBookSchema, TickerSchema, TradingPairSchema
+from app.schemas.market import (
+    OHLCVSchema,
+    TickerSchema,
+)
 
 
 def _mock_ticker() -> TickerSchema:
@@ -22,14 +25,14 @@ def _mock_ticker() -> TickerSchema:
         change_24h_pct=1.5,
         high_24h=46000.0,
         low_24h=44500.0,
-        timestamp=datetime.now(timezone.utc),
+        timestamp=datetime.now(UTC),
     )
 
 
 def _mock_ohlcv() -> list[OHLCVSchema]:
     return [
         OHLCVSchema(
-            time=datetime.now(timezone.utc),
+            time=datetime.now(UTC),
             open=45000.0,
             high=45500.0,
             low=44800.0,

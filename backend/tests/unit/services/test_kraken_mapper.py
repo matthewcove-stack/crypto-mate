@@ -4,12 +4,12 @@ from __future__ import annotations
 import pytest
 
 from app.services.exchange.kraken.mapper import (
+    _calculate_change_pct,
     kraken_pair_for_rest,
-    normalise_asset,
-    normalise_pair,
     map_ohlcv,
     map_ticker,
-    _calculate_change_pct,
+    normalise_asset,
+    normalise_pair,
 )
 
 
@@ -78,7 +78,7 @@ class TestOHLCVMapper:
         import datetime
         raw_candles = [[1706745600, "45000.0", "45500.0", "44800.0", "45200.0", "45100.0", "12.5", 87]]
         candles = map_ohlcv(raw_candles)  # type: ignore[arg-type]
-        assert candles[0].time.tzinfo == datetime.timezone.utc
+        assert candles[0].time.tzinfo == datetime.UTC
 
 
 class TestTickerMapper:

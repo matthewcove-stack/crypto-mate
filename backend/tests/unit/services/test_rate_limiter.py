@@ -1,9 +1,6 @@
 """Unit tests for the Kraken rate limiter."""
 from __future__ import annotations
 
-import asyncio
-import time
-
 import pytest
 
 from app.services.exchange.kraken.rate_limiter import TokenBucket

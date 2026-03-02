@@ -1,23 +1,21 @@
 """Unit tests for technical indicator calculations."""
 from __future__ import annotations
 
-from datetime import datetime, timezone
-
-import pytest
+from datetime import UTC, datetime
 
 from app.schemas.market import OHLCVSchema
 from app.services.data.indicators import (
+    calculate_atr,
     calculate_bollinger_bands,
     calculate_macd,
     calculate_rsi,
-    calculate_atr,
     compute_indicator_set,
 )
 
 
 def _make_candles(closes: list[float]) -> list[OHLCVSchema]:
     """Helper: create candles with given close prices (open=high=low=close for simplicity)."""
-    t = datetime.now(timezone.utc)
+    t = datetime.now(UTC)
     return [
         OHLCVSchema(time=t, open=c, high=c + 5, low=c - 5, close=c, volume=100.0)
         for c in closes
@@ -116,7 +114,8 @@ class TestATR:
         volatile_candles = _make_candles([100.0 + i * 10 for i in range(30)])
         calm_atr = calculate_atr(calm_candles)
         volatile_atr = calculate_atr(volatile_candles)
-        assert calm_atr is not None and volatile_atr is not None
+        assert calm_atr is not None
+        assert volatile_atr is not None
         assert volatile_atr > calm_atr
 
 

@@ -3,7 +3,6 @@ from __future__ import annotations
 
 from functools import lru_cache
 
-from app.core.config import settings
 from app.core.logging import get_logger
 from app.services.exchange.base import ExchangeAdapter
 

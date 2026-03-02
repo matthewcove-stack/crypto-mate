@@ -1,7 +1,6 @@
 """WebSocket connection manager — fan-out from Redis pub/sub to frontend clients."""
 from __future__ import annotations
 
-import asyncio
 import json
 from collections import defaultdict
 

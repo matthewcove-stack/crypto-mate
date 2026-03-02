@@ -116,7 +116,7 @@ def calculate_macd(
     # Align: slow_ema starts later, so trim fast_ema to match
     offset = slow - fast
     fast_aligned = fast_ema[offset:]
-    macd_line = [f - s for f, s in zip(fast_aligned, slow_ema)]
+    macd_line = [f - s for f, s in zip(fast_aligned, slow_ema, strict=False)]
 
     if len(macd_line) < signal_period:
         return None

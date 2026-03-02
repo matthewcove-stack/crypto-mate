@@ -8,7 +8,7 @@
  * for live candle updates via WebSocket.
  */
 
-import { useEffect, useRef, useCallback } from "react";
+import { useEffect, useRef } from "react";
 import type { IChartApi, ISeriesApi, CandlestickData, Time } from "lightweight-charts";
 import type { OHLCVCandle, Timeframe } from "@/types/market";
 import { TIMEFRAME_LABELS } from "@/types/market";

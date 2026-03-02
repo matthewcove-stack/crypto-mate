@@ -18,6 +18,8 @@ import { CandlestickChart } from "@/components/charts/CandlestickChart";
 import { OrderBook } from "@/components/trading/OrderBook";
 import { TradePanel } from "@/components/trading/TradePanel";
 import { PairSelector } from "@/components/trading/PairSelector";
+import { PositionsPanel } from "@/components/trading/PositionsPanel";
+import { OrderHistory } from "@/components/trading/OrderHistory";
 import { useTradingStore } from "@/lib/stores/trading.store";
 import { useMarketWebSocket } from "@/lib/hooks/useWebSocket";
 import { marketsApi } from "@/lib/api/markets";
@@ -70,15 +72,27 @@ export default function TradePage({ params }: Props) {
         {/* Sidebar */}
         <Sidebar />
 
-        {/* Chart — takes remaining width */}
+        {/* Centre: Chart (top) + Positions/Orders (bottom) */}
         <div className="flex-1 min-w-0 flex flex-col bg-bg-secondary border-r border-border">
-          <CandlestickChart
-            candles={candles}
-            pair={pair}
-            timeframe={timeframe}
-            onTimeframeChange={handleTimeframeChange}
-            isLoading={isFetching && candles.length === 0}
-          />
+          {/* Chart — takes 65% of vertical space */}
+          <div className="flex-[13] min-h-0">
+            <CandlestickChart
+              candles={candles}
+              pair={pair}
+              timeframe={timeframe}
+              onTimeframeChange={handleTimeframeChange}
+              isLoading={isFetching && candles.length === 0}
+            />
+          </div>
+          {/* Bottom panels: Positions + Orders — 35% */}
+          <div className="flex-[7] min-h-0 flex border-t border-border">
+            <div className="flex-1 min-w-0 border-r border-border">
+              <PositionsPanel />
+            </div>
+            <div className="flex-1 min-w-0">
+              <OrderHistory />
+            </div>
+          </div>
         </div>
 
         {/* Right panel: Order Book + Trade Form */}

@@ -12,15 +12,13 @@ from __future__ import annotations
 
 import asyncio
 import json
-from datetime import datetime, timezone
-from typing import Callable
+from datetime import UTC, datetime
 
 import websockets
 from websockets.exceptions import ConnectionClosed
 
 from app.core.logging import get_logger
 from app.core.redis import get_redis
-from app.schemas.market import OHLCVSchema, TickerSchema
 
 logger = get_logger(__name__)
 
@@ -138,7 +136,7 @@ class KrakenWebSocketClient:
                 "change_24h_pct": data.get("change_pct_24h"),
                 "high_24h": data.get("high_24h"),
                 "low_24h": data.get("low_24h"),
-                "timestamp": datetime.now(timezone.utc).isoformat(),
+                "timestamp": datetime.now(UTC).isoformat(),
             }
             channel = TICKER_CHANNEL.format(symbol=symbol.replace("/", "_"))
             await redis.publish(channel, json.dumps(payload))  # type: ignore[union-attr]
@@ -163,7 +161,7 @@ class KrakenWebSocketClient:
                 "close": data.get("close"),
                 "volume": data.get("volume"),
                 "vwap": data.get("vwap"),
-                "timestamp": datetime.now(timezone.utc).isoformat(),
+                "timestamp": datetime.now(UTC).isoformat(),
             }
             channel = OHLCV_CHANNEL.format(
                 symbol=symbol.replace("/", "_"), interval=interval_min
@@ -179,7 +177,7 @@ class KrakenWebSocketClient:
                 "symbol": symbol,
                 "bids": data.get("bids", []),
                 "asks": data.get("asks", []),
-                "timestamp": datetime.now(timezone.utc).isoformat(),
+                "timestamp": datetime.now(UTC).isoformat(),
             }
             channel = BOOK_CHANNEL.format(symbol=symbol.replace("/", "_"))
             await redis.publish(channel, json.dumps(payload))  # type: ignore[union-attr]

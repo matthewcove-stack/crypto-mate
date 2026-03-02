@@ -5,10 +5,10 @@ from typing import Generic, TypeVar
 
 from pydantic import BaseModel, Field
 
-DataT = TypeVar("DataT")
+DataT = TypeVar("DataT")  # noqa: UP046
 
 
-class APIResponse(BaseModel, Generic[DataT]):
+class APIResponse(BaseModel, Generic[DataT]):  # noqa: UP046
     """Standard API response envelope."""
 
     success: bool = True

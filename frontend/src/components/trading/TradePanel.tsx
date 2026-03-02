@@ -1,24 +1,53 @@
 "use client";
 
 import { useState } from "react";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useTradingStore } from "@/lib/stores/trading.store";
 import { formatPrice } from "@/lib/utils/formatters";
+import { ordersApi } from "@/lib/api/orders";
 
 type OrderType = "market" | "limit" | "stop-limit";
 
 export function TradePanel() {
-  const { selectedSide, setSelectedSide, ticker } = useTradingStore();
+  const queryClient = useQueryClient();
+  const { selectedSide, setSelectedSide, selectedPair, ticker } = useTradingStore();
   const [orderType, setOrderType] = useState<OrderType>("limit");
   const [price, setPrice] = useState("");
+  const [stopPrice, setStopPrice] = useState("");
   const [quantity, setQuantity] = useState("");
+  const [error, setError] = useState<string | null>(null);
 
   const currentPrice = ticker?.last;
   const isBuy = selectedSide === "buy";
 
+  const mutation = useMutation({
+    mutationFn: ordersApi.place,
+    onSuccess: () => {
+      setQuantity("");
+      setPrice("");
+      setStopPrice("");
+      setError(null);
+      void queryClient.invalidateQueries({ queryKey: ["orders"] });
+      void queryClient.invalidateQueries({ queryKey: ["positions"] });
+    },
+    onError: (err: Error) => {
+      setError(err.message);
+    },
+  });
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    // Phase 4 will wire this to the order API
-    alert(`[Paper] ${selectedSide.toUpperCase()} ${quantity} @ ${orderType === "market" ? "MARKET" : price}`);
+    setError(null);
+
+    const symbol = selectedPair ?? "BTC/USD";
+    mutation.mutate({
+      symbol,
+      side: selectedSide,
+      type: orderType,
+      quantity,
+      ...(orderType !== "market" && price ? { price } : {}),
+      ...(orderType === "stop-limit" && stopPrice ? { stop_price: stopPrice } : {}),
+    });
   };
 
   return (
@@ -76,9 +105,29 @@ export function TradePanel() {
                 <input
                   type="number"
                   step="any"
+                  required
                   value={price}
                   onChange={(e) => setPrice(e.target.value)}
                   placeholder={currentPrice ? formatPrice(currentPrice) : "0.00"}
+                  className="flex-1 bg-transparent text-sm font-mono text-text-primary outline-none"
+                />
+                <span className="text-xs text-text-muted">USD</span>
+              </div>
+            </div>
+          )}
+
+          {/* Stop price (stop-limit only) */}
+          {orderType === "stop-limit" && (
+            <div className="flex flex-col gap-1">
+              <label className="text-xs text-text-muted">Stop Price (USD)</label>
+              <div className="flex items-center gap-2 px-3 py-2 bg-bg-tertiary rounded border border-border focus-within:border-accent-blue">
+                <input
+                  type="number"
+                  step="any"
+                  required
+                  value={stopPrice}
+                  onChange={(e) => setStopPrice(e.target.value)}
+                  placeholder="Stop trigger price"
                   className="flex-1 bg-transparent text-sm font-mono text-text-primary outline-none"
                 />
                 <span className="text-xs text-text-muted">USD</span>
@@ -93,12 +142,16 @@ export function TradePanel() {
               <input
                 type="number"
                 step="any"
+                required
+                min="0"
                 value={quantity}
                 onChange={(e) => setQuantity(e.target.value)}
                 placeholder="0.001"
                 className="flex-1 bg-transparent text-sm font-mono text-text-primary outline-none"
               />
-              <span className="text-xs text-text-muted">BTC</span>
+              <span className="text-xs text-text-muted">
+                {(selectedPair ?? "BTC/USD").split("/")[0]}
+              </span>
             </div>
           </div>
 
@@ -116,16 +169,25 @@ export function TradePanel() {
             </div>
           )}
 
+          {/* Error display */}
+          {error && (
+            <p className="text-xs text-trade-sell px-1 break-words">{error}</p>
+          )}
+
           <button
             type="submit"
-            className={`w-full py-2.5 rounded-lg text-sm font-medium transition-colors mt-1 ${
+            disabled={mutation.isPending}
+            className={`w-full py-2.5 rounded-lg text-sm font-medium transition-colors mt-1 disabled:opacity-50 disabled:cursor-not-allowed ${
               isBuy
                 ? "bg-trade-buy hover:bg-trade-buy-dim text-white"
                 : "bg-trade-sell hover:bg-trade-sell-dim text-white"
             }`}
           >
-            {isBuy ? "Buy" : "Sell"}{" "}
-            {orderType === "market" ? "at Market" : orderType === "limit" ? "Limit" : "Stop-Limit"}
+            {mutation.isPending
+              ? "Placing..."
+              : `${isBuy ? "Buy" : "Sell"} ${
+                  orderType === "market" ? "at Market" : orderType === "limit" ? "Limit" : "Stop-Limit"
+                }`}
           </button>
         </form>
 

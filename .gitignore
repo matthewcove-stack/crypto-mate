@@ -21,8 +21,9 @@ dist/
 downloads/
 eggs/
 .eggs/
-lib/
+backend/lib/
 lib64/
+# Do NOT add frontend/src/lib — that is source code
 parts/
 sdist/
 var/
